@@ -8,8 +8,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const lastTag = (() => { try { return git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'); } catch { return ''; } })();
 const current = lastTag ? lastTag.slice(1) : readFileSync('Cargo.toml', 'utf8').match(/^version = "(\d+\.\d+\.\d+)"/m)[1];
+// No tag yet: start after the last release commit (which already set the version in Cargo.toml),
+// so commits that were already versioned are not counted again.
+const lastRelease = lastTag ? '' : git('log', '-1', '--format=%H', '-E', '--grep=^chore\\(release\\): v[0-9]+\\.[0-9]+\\.[0-9]+');
+const since = lastTag || lastRelease;
 
-const log = git('log', lastTag ? `${lastTag}..HEAD` : 'HEAD', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e');
+const log = git('log', since ? `${since}..HEAD` : 'HEAD', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e');
 const groups = { breaking: [], feat: [], fix: [], perf: [] };
 for (const entry of log.split('\x1e').map(e => e.trim()).filter(Boolean)) {
   const [hash, subject, body = ''] = entry.split('\x1f');

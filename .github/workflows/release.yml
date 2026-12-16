@@ -40,8 +40,11 @@ jobs:
           cargo metadata --format-version 1 >/dev/null
           git add Cargo.toml Cargo.lock installer/package.json
           git commit -m "chore(release): ${{ steps.next.outputs.tag }} [skip ci]"
-          git tag "${{ steps.next.outputs.tag }}"
-          git push origin HEAD:master --follow-tags
+          # Annotated tag pushed explicitly and atomically with the commit: `--follow-tags`
+          # skips lightweight tags, so the tag never reached GitHub and `build` could not
+          # check it out.
+          git tag -a "${{ steps.next.outputs.tag }}" -m "${{ steps.next.outputs.tag }}"
+          git push --atomic origin HEAD:master "${{ steps.next.outputs.tag }}"
       - uses: actions/upload-artifact@v4
         if: steps.next.outputs.release == 'true'
         with:
