@@ -11,7 +11,9 @@ use std::{
 /// True when the managed executable is currently loaded by any process.
 pub fn is_game_running(game: &Path) -> Result<bool> {
     let expected = io(game.join("kain2.exe").canonicalize())?;
-    let mut system = sysinfo::System::new();
+    // Without a process list the game cannot be ruled out: fail closed.
+    let mut system = sysinfo::System::new()
+        .map_err(|e| format!("Não foi possível verificar se o jogo está aberto: {e}"))?;
     system.refresh_processes_specifics(
         sysinfo::ProcessesToUpdate::All,
         true,
