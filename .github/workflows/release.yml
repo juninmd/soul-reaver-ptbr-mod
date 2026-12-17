@@ -73,6 +73,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: pnpm --dir installer install --frozen-lockfile
+      - name: Build installer frontend
+        run: pnpm --dir installer build
       - id: notes
         shell: bash
         run: |
