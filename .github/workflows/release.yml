@@ -44,7 +44,7 @@ jobs:
           # skips lightweight tags, so the tag never reached GitHub and `build` could not
           # check it out.
           git tag -a "${{ steps.next.outputs.tag }}" -m "${{ steps.next.outputs.tag }}"
-          git push --atomic origin HEAD:master "${{ steps.next.outputs.tag }}"
+          git push --atomic origin HEAD:master "refs/tags/${{ steps.next.outputs.tag }}"
       - uses: actions/upload-artifact@v4
         if: steps.next.outputs.release == 'true'
         with:
@@ -74,6 +74,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: pnpm --dir installer install --frozen-lockfile
+      - name: Build installer frontend
+        run: pnpm --dir installer build
       - id: notes
         shell: bash
         run: |
@@ -90,5 +92,5 @@ jobs:
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           prerelease: false
-          uploadUpdaterJson: true
+          includeUpdaterJson: true
           updaterJsonPreferNsis: true
