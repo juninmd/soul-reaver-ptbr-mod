@@ -68,10 +68,12 @@ válidos permitem restaurar; a decisão final e a recusa de conflitos pertencem 
 
 A interface pede ao backend um único relatório por atualização
 (`inspect_installation`); o estado do jogo, o diagnóstico e o controle derivam da
-mesma inspeção dos arquivos. A descrição do pacote é verificada ao abrir, em
-**Atualizar diagnóstico** e em **Verificar pacote novamente**; a inspeção feita
-ao fim de uma operação reutiliza a última descrição verificada. A instalação
-confere cada payload outra vez antes de gravar.
+mesma inspeção dos arquivos. **Atualizar status** no painel DualSense usa
+`controller_status`, que relê apenas o registro do acompanhante e a lista de
+processos, sem re-hashear a instalação. A descrição do pacote é verificada ao
+abrir, em **Atualizar diagnóstico** e em **Verificar pacote novamente**; a
+inspeção feita ao fim de uma operação reutiliza a última descrição verificada.
+A instalação confere cada payload outra vez antes de gravar.
 
 `tauri.conf.json` define uma Content-Security-Policy restrita: scripts, estilos e
 imagens apenas do próprio aplicativo, conexões apenas para o IPC do Tauri, sem
