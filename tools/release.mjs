@@ -6,12 +6,22 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-const lastTag = (() => { try { return git('describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*'); } catch { return ''; } })();
-const current = lastTag ? lastTag.slice(1) : readFileSync('Cargo.toml', 'utf8').match(/^version = "(\d+\.\d+\.\d+)"/m)[1];
+const packageVersion = /^version = "(\d+\.\d+\.\d+)"/m.exec(readFileSync('Cargo.toml', 'utf8'))[1];
+// Only plain vX.Y.Z tags count: a pre-release like v1.2.0-rc1 would parse as NaN and break the bump.
+const lastTag = git('tag', '--list', 'v[0-9]*', '--merged', 'HEAD')
+  .split('\n')
+  .map(tag => tag.trim())
+  .filter(tag => /^v\d+\.\d+\.\d+$/.test(tag))
+  .sort((a, b) => {
+    const [x, y] = [a, b].map(tag => tag.slice(1).split('.').map(Number));
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+  })
+  .at(-1) ?? '';
 // No tag yet: start after the last release commit (which already set the version in Cargo.toml),
 // so commits that were already versioned are not counted again.
 const lastRelease = lastTag ? '' : git('log', '-1', '--format=%H', '-E', '--grep=^chore\\(release\\): v[0-9]+\\.[0-9]+\\.[0-9]+');
 const since = lastTag || lastRelease;
+const current = lastTag ? lastTag.slice(1) : packageVersion;
 
 const log = git('log', since ? `${since}..HEAD` : 'HEAD', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e');
 const groups = { breaking: [], feat: [], fix: [], perf: [] };
