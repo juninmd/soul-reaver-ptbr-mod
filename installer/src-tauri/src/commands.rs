@@ -148,6 +148,14 @@ async fn controller_operation(
 }
 
 #[tauri::command]
+pub async fn controller_status(game_path: String) -> Result<controller::Status, String> {
+    blocking("status do controle", move || {
+        controller::status(Path::new(&game_path))
+    })
+    .await
+}
+
+#[tauri::command]
 pub async fn install_controller(
     state: Operations<'_>,
     game_path: String,

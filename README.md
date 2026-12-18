@@ -64,7 +64,9 @@ moldura nativa e controles próprios.
 
 A pausa e a parada aguardam unidades seguras de trabalho. O fechamento da janela é
 protegido durante operações, e o jogo nunca abre automaticamente ao concluir a instalação.
-O painel **Controle DualSense** mantém sua opção própria de abertura com o acompanhante.
+O painel **Controle DualSense** mantém opções próprias de atualização de status e
+abertura com o acompanhante; atualizar o status relê só o registro do controle e os
+processos, sem re-hashear a instalação.
 
 [Interface e compilação](docs/INSTALADOR-NOSGOTH.md) · [Controles e limites do DualSense](docs/DUALSENSE.md)
 
@@ -141,6 +143,9 @@ cargo test --offline --locked -p soul-reaver-mod-core -p soul-reaver-mod-install
 ```
 
 Os testes usam fixtures isoladas. Eles não substituem a validação da campanha.
+Para a regressão da interface com Playwright/Chromium locais, suba o `vite preview`
+e rode `node tools/verify_installer_ui.mjs` conforme
+[Interface e compilação](docs/INSTALADOR-NOSGOTH.md).
 
 <details>
 <summary><strong>CLI: inspeção, aplicação e restauração por componente</strong></summary>

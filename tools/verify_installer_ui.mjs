@@ -138,6 +138,13 @@ try {
   await button('Restauração').click();
   check('Estado atualizado desabilita restauração após retorno ao original', await button('Restaurar tudo').isDisabled());
   await button('Diagnóstico e controle').click(); await shot('06-diagnostico');
+  const controllerChecks = (await commandCalls('controller_status')).length;
+  const inspectionsBeforeController = await inspections();
+  await page.evaluate(() => { window.__testBridge.controller.connected = true; window.__testBridge.controller.deviceName = 'DualSense Wi-Fi'; });
+  await button('Atualizar status').click();
+  await page.getByText('Controle conectado: DualSense Wi-Fi', { exact: true }).waitFor();
+  check('Atualizar status do DualSense consulta só o controle, sem re-inspecionar arquivos', (await commandCalls('controller_status')).length === controllerChecks + 1 && await inspections() === inspectionsBeforeController);
+  await page.evaluate(() => { window.__testBridge.controller.connected = false; window.__testBridge.controller.deviceName = null; });
   await button('Habilitar suporte').click();
   check('DualSense exige confirmação antes de escrever', (await commandCalls('install_controller')).length === 0);
   await page.getByRole('dialog').getByRole('button', { name: 'Habilitar suporte', exact: true }).click(); await waitIdle();

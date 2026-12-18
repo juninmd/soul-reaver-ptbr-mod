@@ -195,8 +195,15 @@ export function useInstaller() {
     lock.current = true; mutation.current = kind !== 'refresh'; setLoading(true); setControllerAction(kind); setError(null);
     try {
       // Launching the game is always an explicit user click in a confirmation dialog.
-      if (kind !== 'refresh') setController(await ipc.controller(kind, gamePath));
-      await readGame(gamePath, false);
+      if (kind === 'refresh') {
+        const status = await ipc.controllerStatus(gamePath);
+        setController(status);
+        // The controller check is enough to rule the game in or out; no file hashes.
+        setDiagnostics(current => current ? { ...current, gameClosed: !status.running } : current);
+      } else {
+        setController(await ipc.controller(kind, gamePath));
+        await readGame(gamePath, false);
+      }
     } catch (err) { setError(errorText(err)); }
     finally { setControllerAction(null); setLoading(false); lock.current = false; mutation.current = false; }
   }

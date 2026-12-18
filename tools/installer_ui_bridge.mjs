@@ -49,6 +49,7 @@ export function installBridge() {
         return { game: structuredClone(bridge.game), error: null, diagnostics, controller, warnings: failure ? [failure] : [] };
       }
       if (command === 'plugin:app|version') return '0.0.0-test';
+      if (command === 'controller_status') return structuredClone(bridge.controller);
       if (command === 'plugin:updater|check') return null;
       if (command === 'plugin:dialog|open') return bridge.folder;
       if (['apply_mod', 'repair_mod', 'restore_mod'].includes(command)) return new Promise((resolve, reject) => { bridge.pending = { command, resolve, reject }; });

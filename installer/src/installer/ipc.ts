@@ -21,6 +21,7 @@ export const ipc = {
   resumeOperation: () => invoke<void>('resume_operation'),
   cancelOperation: () => invoke<void>('cancel_operation'),
   launchGame: (gamePath: string) => invoke<void>('launch_game', { gamePath }),
+  controllerStatus: (gamePath: string) => invoke<ControllerStatus>('controller_status', { gamePath }),
   controller: (action: keyof typeof controllerCommands, gamePath: string) => invoke<ControllerStatus>(controllerCommands[action], { gamePath }),
   openLogsFolder: () => invoke<void>('open_logs_folder'),
 };

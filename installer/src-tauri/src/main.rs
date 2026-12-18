@@ -48,6 +48,7 @@ fn main() {
             commands::pause_operation,
             commands::resume_operation,
             commands::cancel_operation,
+            commands::controller_status,
             commands::install_controller,
             commands::remove_controller,
             commands::launch_game,
