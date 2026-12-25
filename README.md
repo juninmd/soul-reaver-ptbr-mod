@@ -49,12 +49,14 @@ Uma interface inspirada em Nosgoth: bronze, pedra e luz espectral, com janela se
 moldura nativa e controles próprios.
 
 <p align="center">
-  <img src="docs/assets/installer-nosgoth.png" alt="Tela A jornada do instalador Nosgoth, com apresentação do projeto e uma instalação Steam Classic reconhecida." width="1100" />
+  <img src="docs/assets/installer/01-jornada.webp" alt="Tela A jornada do instalador Nosgoth, com apresentação do projeto e uma instalação Steam Classic reconhecida." width="1100" />
 </p>
 
-<p align="center"><sub>Interface real do instalador durante a inspeção de arquivos. A captura não representa gameplay.</sub></p>
+| Escolha dos componentes | Diagnóstico e controle DualSense |
+| :---: | :---: |
+| <img src="docs/assets/installer/02-componentes.webp" alt="Lista de componentes com vozes, tradução, vídeos, render e widescreen marcados, texturas indisponíveis e HUD experimental." /> | <img src="docs/assets/installer/06-diagnostico.webp" alt="Tela de diagnóstico com o estado dos arquivos à esquerda e o painel do controle DualSense à direita." /> |
 
-<!-- TODO(screenshot): painel Controle DualSense (mapa de botões) e etapa de componentes com disponibilidade; capturar do instalador real, sem dados pessoais. -->
+<p align="center"><sub>Interface real do instalador com uma instalação simulada (<code>tools/verify_installer_ui.mjs</code>). As capturas não representam gameplay.</sub></p>
 
 1. **Encontre sua cópia.** Detecção da biblioteca Steam ou seleção manual da pasta.
 2. **Escolha os componentes.** Disponibilidade, cobertura e itens experimentais aparecem antes de instalar.
@@ -136,6 +138,16 @@ cargo build --offline --locked --release -p soul-reaver-mod-installer --target-d
 A build incorpora a interface ao executável. Após alterar o frontend, compile-o
 antes de recompilar o backend Rust.
 
+### Ferramentas de áudio e vídeo (só para quem produz o mod)
+
+Os scripts de `tools/` pedem Python 3 e, conforme a etapa:
+
+- **ffmpeg e ffprobe no `PATH`**: vídeos (`render_fmv.py`, `build_company_openings.py`, `video_hd_batch.py`) e `generate_voices.py`;
+- **GPU NVIDIA com CUDA**, `torch`, `qwen_tts`, `soundfile` e `numpy`: síntese de voz (`generate_voices.py`);
+- **Pillow**: imagens e fundos de menu.
+
+As versões dessas bibliotecas ainda não estão fixadas em um arquivo. Quem só instala o mod não precisa de nada disso.
+
 ### Verificar o core
 
 ```powershell
@@ -206,19 +218,23 @@ O desenvolvimento e a geração preservam a instalação original e os saves.
 
 ## Contribuir
 
-Não há guia de contribuição publicado. O histórico segue Conventional Commits
-(`feat(tools): ...`, `ci: ...`, `docs(references): ...`).
+Antes de abrir um PR, rode os testes de [Verificar o core](#verificar-o-core) e siga as regras do
+[AGENTS.md](AGENTS.md): nada de arquivos do jogo, saves, pesos de IA ou chaves no Git. O histórico segue
+Conventional Commits (`feat(tools): ...`, `ci: ...`, `docs(references): ...`).
 
 ## Documentação
 
 | Guia | Conteúdo |
 | :--- | :--- |
-| [Plano do mod](docs/PLANO-MOD-4K-PTBR.md) | Escopo, marcos de entrega e critérios de aceite. |
+| [Plano do mod](docs/PLANO-MOD-4K-PTBR.md) | Plano em vigor: escopo, marcos de entrega e critérios de aceite. O [plano de 15/10](docs/historico/PLANO-MOD-4K-PTBR-2026-10-15.md) está arquivado. |
 | [Instalador Nosgoth](docs/INSTALADOR-NOSGOTH.md) | Interface, compilação, estados e validação. |
 | [Módulos produtivos](docs/MODULOS.md) | Estrutura local dos pacotes e mapa de componentes. |
 | [Controle DualSense](docs/DUALSENSE.md) | Botões, instalação, limitações e preservação. |
 | [Fundo do menu Nosgoth](docs/MENU-NOSGOTH.md) | Arte, formato nativo, empacotamento e restauração do fundo do menu principal. |
+| [Overlay dos menus](docs/MENU-BACKGROUND-OVERLAY.md) | DLL experimental para fundos de menu em alta resolução. |
+| [4K, 60 FPS e DualSense](docs/RE-60FPS-4K-DUALSENSE.md) | Engenharia reversa do executável, sem validação em jogo. |
 | [Reinserção de voz](docs/VALIDACAO-REINSERCAO-VOZ.md) | Evidências do piloto e limites da validação em runtime. |
+| [Babysitter do Codex](docs/CODEX-BABYSITTER.md) | Script que retoma uma sessão do Codex depois do limite de uso. |
 | [Referências](REFERENCES.md) | Ferramentas, fontes e documentação técnica. |
 
 ---
