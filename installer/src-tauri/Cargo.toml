@@ -15,5 +15,8 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+windows-registry.workspace = true
+
 [build-dependencies]
 tauri-build.workspace = true
