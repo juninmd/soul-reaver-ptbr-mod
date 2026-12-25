@@ -26,6 +26,40 @@ fn library_paths(vdf: &str) -> Vec<PathBuf> {
         .collect()
 }
 
+/// Steam writes its own folder with forward slashes: `d:/jogos/steam`.
+#[cfg(any(windows, test))]
+fn steam_folder(value: &str) -> Option<PathBuf> {
+    let value = value.trim();
+    (!value.is_empty()).then(|| PathBuf::from(value.replace('/', r"\")))
+}
+
+/// Where Steam says it is installed, whatever the drive or folder name.
+#[cfg(windows)]
+fn registered_steam() -> Option<PathBuf> {
+    let key = windows_registry::CURRENT_USER
+        .open(r"Software\Valve\Steam")
+        .ok()?;
+    steam_folder(&key.get_string("SteamPath").ok()?)
+}
+
+#[cfg(not(windows))]
+fn registered_steam() -> Option<PathBuf> {
+    None
+}
+
+/// First of `steam_roots` whose libraries hold the game: the libraries each
+/// root declares come before the roots themselves.
+fn find_game(steam_roots: &[PathBuf]) -> Option<PathBuf> {
+    let declared = steam_roots.iter().flat_map(|root| {
+        std::fs::read_to_string(root.join("steamapps").join("libraryfolders.vdf"))
+            .map(|vdf| library_paths(&vdf))
+            .unwrap_or_default()
+    });
+    declared
+        .chain(steam_roots.iter().cloned())
+        .find_map(|library| has_game(&library))
+}
+
 fn has_game(library: &Path) -> Option<PathBuf> {
     let game = GAME_DIR
         .iter()
@@ -33,18 +67,14 @@ fn has_game(library: &Path) -> Option<PathBuf> {
     game.join("kain2.exe").is_file().then_some(game)
 }
 
-/// First Steam library that contains the game: libraries registered in Steam
-/// first, then the conventional locations.
+/// First Steam library that contains the game. The folder in the Windows
+/// registry comes first, then the conventional locations.
 pub fn detect_game() -> Option<String> {
-    let registered = STEAM_ROOTS.iter().flat_map(|root| {
-        std::fs::read_to_string(Path::new(root).join("steamapps").join("libraryfolders.vdf"))
-            .map(|vdf| library_paths(&vdf))
-            .unwrap_or_default()
-    });
-    registered
+    let roots: Vec<PathBuf> = registered_steam()
+        .into_iter()
         .chain(STEAM_ROOTS.iter().map(PathBuf::from))
-        .find_map(|library| has_game(&library))
-        .map(|game| game.to_string_lossy().into_owned())
+        .collect();
+    find_game(&roots).map(|game| game.to_string_lossy().into_owned())
 }
 
 #[cfg(test)]
@@ -94,5 +124,34 @@ mod tests {
         std::fs::create_dir_all(&game).unwrap();
         std::fs::write(game.join("kain2.exe"), b"fixture").unwrap();
         assert_eq!(has_game(library.path()), Some(game));
+    }
+    #[test]
+    fn the_registered_folder_is_read_with_windows_separators() {
+        assert_eq!(
+            steam_folder("g:/jogos/steam"),
+            Some(PathBuf::from(r"g:\jogos\steam"))
+        );
+        assert_eq!(steam_folder("  "), None);
+    }
+
+    #[test]
+    fn a_game_is_found_in_a_library_declared_by_an_unconventional_steam_folder() {
+        let disk = tempfile::tempdir().unwrap();
+        let steam = disk.path().join("meu steam");
+        let library = disk.path().join("biblioteca");
+        let game = GAME_DIR
+            .iter()
+            .fold(library.clone(), |path, part| path.join(part));
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::create_dir_all(steam.join("steamapps")).unwrap();
+        std::fs::write(game.join("kain2.exe"), b"fixture").unwrap();
+        assert_eq!(find_game(std::slice::from_ref(&steam)), None);
+
+        std::fs::write(
+            steam.join("steamapps").join("libraryfolders.vdf"),
+            format!("\"path\"\t\t\"{}\"", library.display()),
+        )
+        .unwrap();
+        assert_eq!(find_game(&[steam]), Some(game));
     }
 }
