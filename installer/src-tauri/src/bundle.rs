@@ -71,10 +71,10 @@ fn repo_root_candidates() -> Vec<PathBuf> {
 }
 
 pub fn find_bundle() -> Result<PathBuf, String> {
-    if let Some(path) = development_path("SRMOD_MODULES") {
-        if is_modules_bundle(&path) {
-            return Ok(path);
-        }
+    if let Some(path) = development_path("SRMOD_MODULES")
+        && is_modules_bundle(&path)
+    {
+        return Ok(path);
     }
     for root in repo_root_candidates() {
         let modules = root.join("modules");
@@ -82,10 +82,10 @@ pub fn find_bundle() -> Result<PathBuf, String> {
             return Ok(modules);
         }
     }
-    if let Some(path) = development_path("SRMOD_BUNDLE") {
-        if path.join("manifest.json").is_file() || is_modules_bundle(&path) {
-            return Ok(path);
-        }
+    if let Some(path) = development_path("SRMOD_BUNDLE")
+        && (path.join("manifest.json").is_file() || is_modules_bundle(&path))
+    {
+        return Ok(path);
     }
     for root in repo_root_candidates() {
         for name in BUNDLES {
