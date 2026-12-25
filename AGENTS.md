@@ -13,9 +13,12 @@ Priorities: preserve the original game and its saves. Keep observed facts, propo
 
 ```bash
 cargo test -p soul-reaver-mod-core                 # core integrity and transaction tests (isolated fixtures)
+cargo test -p soul-reaver-mod-installer            # installer backend; needs installer/dist, so build the frontend first
 cargo fmt --check -p soul-reaver-mod-core          # CI
 cargo clippy --locked -p soul-reaver-mod-core --all-targets -- -D warnings   # CI
-cargo run -p soul-reaver-mod-core --bin srmod -- inspect|apply|restore <game> [...]
+cargo run -p soul-reaver-mod-core --bin srmod -- inspect|components <game>   # read-only
+cargo run -p soul-reaver-mod-core --bin srmod -- <component>-apply|<component>-restore <game> [...]   # assets, video, graphics, textures, ui; voices use plain apply/restore
+python3 tools/test_docs.py                         # README and docs links
 pnpm --dir installer build                         # installer frontend: tsc + vite build
 node tools/verify_installer_ui.mjs                 # UI regression with simulated IPC (see docs/INSTALADOR-NOSGOTH.md)
 tools/verify_installer_native.sh                   # real installer smoke on Linux (Xvfb, no package, no game)
@@ -32,7 +35,7 @@ cargo test --release -p soul-reaver-mod-core -- --ignored bench_ --nocapture --t
 - `installer/src/`: frontend (`app`, `screens`, `dialogs`, `components`, `installer`, `styles`). `installer/src-tauri/src/`: backend (`commands`, `transactions`, `diagnostics`, `operation`, `bundle`, `detect`, `controller`, `game_launch`, `cli`, `paths`).
 - `tools/`: catalogue, packaging, TTS and verification scripts.
 - `content/`: translation, campaign, voice and UI review data.
-- `docs/`: plans and validation notes (`PLANO-MOD-4K-PTBR.md`, `VALIDACAO-REINSERCAO-VOZ.md`).
+- `docs/`: guides indexed in the README. `PLANO-MOD-4K-PTBR.md` is the plan in force; `docs/historico/` is archived.
 - `REFERENCES.md`: tools, repositories and documents cited.
 - `validate/` and `staging/`: git-ignored work areas for human review material, benchmarks, catalogues and test packages.
 
@@ -55,4 +58,4 @@ cargo test --release -p soul-reaver-mod-core -- --ignored bench_ --nocapture --t
 - Keep backups, staging and test installs outside the original Steam copy. Do not overwrite other mods' DLLs. Do not restore files that were changed later without checking hashes and ownership.
 - Do not embed GitHub tokens in the installer to reach private releases.
 - Creating this repo does not authorize publishing the game or publishing mod releases.
-- `ci.yml` runs fmt, clippy and core tests on PRs and pushes to `master`. Every push to `master` also runs `release.yml`: version bump commit, tag, and installer build. Do not push to `master` casually.
+- `ci.yml` runs fmt, clippy and core tests on PRs and pushes to `master`. Every push to `master` also runs `release.yml`: `feat`/`fix`/`perf` commits bump the version, tag it and publish the installer; `docs`/`chore`/`ci` do not. Do not push to `master` casually.

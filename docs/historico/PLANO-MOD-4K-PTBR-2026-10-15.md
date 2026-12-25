@@ -1,6 +1,8 @@
 # Plano: Soul Reaver clássico em 4K com dublagem PT-BR local
 
-Inspeção inicial: 14/10/2026. Atualização em 15/10/2026: o candidato local na Steam contém 230 entradas dubladas, menus PT-BR, oito vídeos de história em português e legendas dos diálogos incluídos. Instalação/restauração nativas e preservação do save foram verificadas. A campanha permanece parcial. A abertura e o tutorial tiveram acionamento natural; os outros vídeos foram reproduzidos mediante instrumentação, sem comprovação de seus acionamentos naturais. Consulte a [validação de reinserção](VALIDACAO-REINSERCAO-VOZ.md) para evidências e limites. As seções de planejamento abaixo conservam propostas anteriores e não constituem prova de implementação ou de runtime.
+> **Arquivado.** O plano em vigor é o [PLANO-MOD-4K-PTBR.md](../PLANO-MOD-4K-PTBR.md).
+
+Inspeção inicial: 14/10/2026. Atualização em 15/10/2026: o candidato local na Steam contém 230 entradas dubladas, menus PT-BR, oito vídeos de história em português e legendas dos diálogos incluídos. Instalação/restauração nativas e preservação do save foram verificadas. A campanha permanece parcial. A abertura e o tutorial tiveram acionamento natural; os outros vídeos foram reproduzidos mediante instrumentação, sem comprovação de seus acionamentos naturais. Consulte a [validação de reinserção](../VALIDACAO-REINSERCAO-VOZ.md) para evidências e limites. As seções de planejamento abaixo conservam propostas anteriores e não constituem prova de implementação ou de runtime.
 
 Decisão de 14/10/2026: manter o projeto privado no GitHub em `juninmd/soul-reaver-ptbr-mod` e desenvolver um instalador desktop em Tauri 2, React, TypeScript, Vite e Tailwind CSS. Implementação autorizada em 15/10/2026; a primeira entrega será um pacote piloto local com uma fala aprovada, catálogo completo de `voices.dat`, produção em lotes e aplicação/restauração verificadas numa cópia de teste. Isso não equivale à dublagem completa nem à publicação de uma release.
 
