@@ -28,14 +28,24 @@ const BUNDLES: [&str; 7] = [
 /// repository root from `target/<profile>/`, and no further.
 const EXECUTABLE_ANCESTORS: usize = 3;
 
+/// `SRMOD_*` overrides and the working directory are development conveniences.
+/// The package carries a DLL that the game loads, so a released installer only
+/// trusts what sits around its own executable: a shortcut, a variable or a
+/// folder it was started from must not choose what gets installed.
+const DEVELOPMENT: bool = cfg!(debug_assertions);
+
+fn development_path(variable: &str) -> Option<PathBuf> {
+    DEVELOPMENT
+        .then(|| std::env::var_os(variable))
+        .flatten()
+        .map(PathBuf::from)
+}
+
 /// Directories that may hold `modules/` or `staging/packages/`, most specific
-/// first: the explicit override, then around the executable, then around the
+/// first: around the executable and, in development builds only, around the
 /// working directory. Nothing here names a particular machine.
-fn root_candidates(executable: Option<&Path>) -> Vec<PathBuf> {
+fn root_candidates(executable: Option<&Path>, development: bool) -> Vec<PathBuf> {
     let mut roots = Vec::new();
-    if let Some(value) = std::env::var_os("SRMOD_REPO") {
-        roots.push(PathBuf::from(value));
-    }
     if let Some(directory) = executable.and_then(Path::parent) {
         roots.extend(
             directory
@@ -44,17 +54,24 @@ fn root_candidates(executable: Option<&Path>) -> Vec<PathBuf> {
                 .map(Path::to_path_buf),
         );
     }
-    roots.extend([".", "..", "../.."].map(PathBuf::from));
+    if development {
+        roots.extend([".", "..", "../.."].map(PathBuf::from));
+    }
     roots
 }
 
 fn repo_root_candidates() -> Vec<PathBuf> {
-    root_candidates(std::env::current_exe().ok().as_deref())
+    development_path("SRMOD_REPO")
+        .into_iter()
+        .chain(root_candidates(
+            std::env::current_exe().ok().as_deref(),
+            DEVELOPMENT,
+        ))
+        .collect()
 }
 
 pub fn find_bundle() -> Result<PathBuf, String> {
-    if let Some(value) = std::env::var_os("SRMOD_MODULES") {
-        let path = PathBuf::from(value);
+    if let Some(path) = development_path("SRMOD_MODULES") {
         if is_modules_bundle(&path) {
             return Ok(path);
         }
@@ -65,8 +82,7 @@ pub fn find_bundle() -> Result<PathBuf, String> {
             return Ok(modules);
         }
     }
-    if let Some(value) = std::env::var_os("SRMOD_BUNDLE") {
-        let path = PathBuf::from(value);
+    if let Some(path) = development_path("SRMOD_BUNDLE") {
         if path.join("manifest.json").is_file() || is_modules_bundle(&path) {
             return Ok(path);
         }
@@ -79,7 +95,7 @@ pub fn find_bundle() -> Result<PathBuf, String> {
             }
         }
     }
-    Err("Pacote de dublagem não encontrado nos caminhos padrão.".into())
+    Err("Pacote de dublagem não encontrado. Coloque a pasta modules ao lado do instalador.".into())
 }
 
 fn is_modules_bundle(bundle: &Path) -> bool {
@@ -308,7 +324,7 @@ mod tests {
     #[test]
     fn a_package_is_found_next_to_the_executable_or_at_the_repository_root() {
         let executable = Path::new("/opt/sr/target/release/soul-reaver-mod-installer");
-        let roots = root_candidates(Some(executable));
+        let roots = root_candidates(Some(executable), true);
         let around_executable: Vec<_> = ["/opt/sr/target/release", "/opt/sr/target", "/opt/sr"]
             .map(PathBuf::from)
             .into();
@@ -320,6 +336,14 @@ mod tests {
         );
         // The search stops at the repository root instead of walking to `/`.
         assert!(!roots.contains(&PathBuf::from("/opt")));
-        assert!(root_candidates(None).ends_with(&[".", "..", "../.."].map(PathBuf::from)));
+        assert!(root_candidates(None, true).ends_with(&[".", "..", "../.."].map(PathBuf::from)));
+    }
+
+    #[test]
+    fn a_released_installer_ignores_the_folder_it_was_started_from() {
+        let executable = Path::new("/opt/sr/soul-reaver-mod-installer");
+        let roots = root_candidates(Some(executable), false);
+        assert_eq!(roots, ["/opt/sr", "/opt", "/"].map(PathBuf::from));
+        assert!(root_candidates(None, false).is_empty());
     }
 }
