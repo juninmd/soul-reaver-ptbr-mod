@@ -80,6 +80,11 @@ imagens apenas do próprio aplicativo, conexões apenas para o IPC do Tauri, sem
 `unsafe-inline` nem `unsafe-eval`. O verificador da interface serve o documento com
 essa mesma política, e um recurso bloqueado aparece como aviso na janela.
 
+`capabilities/default.json` lista um a um os comandos do Tauri que a interface chama
+(janela, escutar eventos, escolher pasta, versão e atualização), sem os conjuntos
+`:default`. Ao usar uma API nova do Tauri no frontend, acrescente ali só a permissão
+dela; `webview_policy.rs` falha se um conjunto inteiro voltar.
+
 A troca de telas usa apenas CSS. A API View Transitions foi testada e removida:
 `document.startViewTransition` derrubava o processo no WebKitGTK 2.52.
 
