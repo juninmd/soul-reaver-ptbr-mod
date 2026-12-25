@@ -13,6 +13,7 @@
 //! | `controller`, `game_launch` | DualSense companion and game start |
 //! | `cli` | Command-line modes for automated checks |
 //! | `paths` | Per-user backup and log locations |
+//! | `webview_policy` | Tests of the permissions and policy of the webview |
 
 mod bundle;
 mod cli;
@@ -24,6 +25,8 @@ mod game_launch;
 mod operation;
 mod paths;
 mod transactions;
+#[cfg(test)]
+mod webview_policy;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
