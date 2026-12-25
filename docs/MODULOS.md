@@ -41,7 +41,7 @@ de `bigfile.dat`; o pacote local continua fora do Git.
 ## Como o instalador resolve
 
 `find_bundle()` no backend Tauri procura `modules/` primeiro (override por
-`SRMOD_MODULES`), com fallback legado para `staging/packages/*`. A aplicação, o
+`SRMOD_MODULES` só no build de desenvolvimento), com fallback legado para `staging/packages/*`. A aplicação, o
 reparo e a restauração operam cada módulo pelo seu journal verificado.
 
 Comandos equivalentes na CLI (`srmod`):

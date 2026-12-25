@@ -83,9 +83,12 @@ essa mesma política, e um recurso bloqueado aparece como aviso na janela.
 A troca de telas usa apenas CSS. A API View Transitions foi testada e removida:
 `document.startViewTransition` derrubava o processo no WebKitGTK 2.52.
 
-O pacote é procurado em `SRMOD_MODULES`/`SRMOD_REPO`, depois ao redor do executável
-(até três níveis, o que alcança a raiz do repositório a partir de `target/<perfil>/`)
-e por fim ao redor do diretório de trabalho. Nenhum caminho de máquina é fixo.
+O pacote é procurado ao redor do executável (até três níveis, o que alcança a raiz do
+repositório a partir de `target/<perfil>/`). Só o build de desenvolvimento
+(`debug_assertions`) aceita também `SRMOD_MODULES`/`SRMOD_REPO`/`SRMOD_BUNDLE` e o
+diretório de trabalho: o pacote traz uma DLL que o jogo carrega, então no instalador
+publicado um atalho, uma variável ou a pasta de onde ele foi aberto não escolhem o que
+é instalado. Nenhum caminho de máquina é fixo.
 
 As regras de integridade, propriedade, backup e restauração continuam no core.
 Não há dados demonstrativos, temporizadores de progresso simulado nem caminhos
