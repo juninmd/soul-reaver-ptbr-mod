@@ -162,6 +162,9 @@ e rode `node tools/verify_installer_ui.mjs` conforme
 <details>
 <summary><strong>CLI: inspeção, aplicação e restauração por componente</strong></summary>
 
+`srmod --help` lista os comandos e o que cada um faz; `srmod <comando> --help` mostra só os
+argumentos dele. Um comando digitado errado para antes de abrir a pasta do jogo e sai com código 2.
+
 Para inspecionar uma cópia sem aplicar componentes:
 
 ```powershell
